@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "H  ",
+    " B ",
+    "  B"
+  ],
+  "key": {
+    "H": "minecraft:heavy_core",
+    "B": "minecraft:breeze_rod"
+  },
+  "result": {
+    "id": "combattrio:piercer_mace",
+    "count": 1
+  }
+}
