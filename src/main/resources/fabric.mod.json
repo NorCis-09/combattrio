@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "combattrio",
+  "version": "1.0.0",
+  "name": "Combat Trio",
+  "description": "Reworks vanilla melee combat and adds 3 endgame weapons.",
+  "authors": [
+    "NorCis-09"
+  ],
+  "license": "CC0-1.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.player.combattrio.CombatTrioMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~26.2",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
