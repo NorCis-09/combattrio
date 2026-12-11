@@ -1,9 +1,9 @@
 package com.player.combattrio;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,6 +18,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -65,13 +66,13 @@ public class CombatTrioMod implements ModInitializer {
                     .attributes(ItemAttributeModifiers.builder()
                             .add(Attributes.ATTACK_DAMAGE,
                                     new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 9.0, AttributeModifier.Operation.ADD_VALUE),
-                                    EquipmentSlot.MAINHAND)
+                                    EquipmentSlotGroup.MAINHAND)
                             .add(Attributes.ATTACK_SPEED,
                                     new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, -2.6, AttributeModifier.Operation.ADD_VALUE),
-                                    EquipmentSlot.MAINHAND)
+                                    EquipmentSlotGroup.MAINHAND)
                             .add(Attributes.ENTITY_INTERACTION_RANGE,
                                     new AttributeModifier(Identifier.fromNamespaceAndPath(MOD_ID, "piercer_reach"), 2.0, AttributeModifier.Operation.ADD_VALUE),
-                                    EquipmentSlot.MAINHAND)
+                                    EquipmentSlotGroup.MAINHAND)
                             .build()));
 
     private static final Map<UUID, Integer> AXE_COMBO_HITS = new HashMap<>();
@@ -82,10 +83,10 @@ public class CombatTrioMod implements ModInitializer {
         Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, name);
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
         return Registry.register(BuiltInRegistries.ITEM, key, new Item(properties.setId(key)));
-                                 }
-    @Override
+    }
+        @Override
     public void onInitialize() {
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(entries -> {
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(entries -> {
             entries.accept(CLEAVE_SWORD);
             entries.accept(SUNDER_AXE);
             entries.accept(PIERCER_MACE);
@@ -176,8 +177,10 @@ public class CombatTrioMod implements ModInitializer {
                         if (!armor.isEmpty() && armor.isDamageableItem()) armor.hurtAndBreak(armorDmg, target, slot);
                     }
                     if (target instanceof Player tp && tp.isBlocking()) {
-                        tp.disableShield(stack);
-                        tp.getCooldowns().addCooldown(tp.getUseItem(), shieldCd);
+                        ItemStack shield = tp.getUseItem();
+                        tp.stopUsingItem();
+                        tp.getCooldowns().addCooldown(shield, shieldCd);
+                        serverLevel.playSound(null, tp.blockPosition(), SoundEvents.SHIELD_BREAK.value(), SoundSource.PLAYERS, 1.0F, 0.9F);
                     }
                     serverLevel.playSound(null, target.blockPosition(), SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 0.9F, 1.1F);
                     serverLevel.sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY() + 1.0, target.getZ(), 18, 0.4, 0.4, 0.4, 0.15);
@@ -208,4 +211,4 @@ public class CombatTrioMod implements ModInitializer {
     private static boolean isBoss(LivingEntity e) {
         return e instanceof EnderDragon || e instanceof WitherBoss || e instanceof Warden;
     }
-          }
+}
